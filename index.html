@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatApp - Реальный мессенджер</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #075e54, #128c7e);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 1200px;
+            height: 90vh;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: flex;
+        }
+
+        /* Панель контактов */
+        .contacts-panel {
+            width: 35%;
+            background: #f0f0f0;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-info {
+            padding: 20px;
+            background: #075e54;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: #128c7e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+
+        .phone-input-section {
+            padding: 20px;
+            background: #fff;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .phone-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #128c7e;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .btn {
+            background: #25d366;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #1da851;
+        }
+
+        .contacts-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .contact-item {
+            padding: 15px;
+            background: white;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s;
+        }
+
+        .contact-item:hover {
+            background: #e8f5e9;
+        }
+
+        .contact-item.active {
+            background: #dcf8c6;
+            border-left: 4px solid #25d366;
+        }
+
+        .contact-avatar {
+            width: 40px;
+            height: 40px;
+            background: #128c7e;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        /* Чат */
+        .chat-panel {
+            width: 65%;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            padding: 20px;
+            background: #075e54;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .call-buttons {
+            margin-left: auto;
+            display: flex;
+            gap: 10px;
+        }
+
+        .call-btn {
+            background: #25d366;
+            color: white;
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+        }
+
+        .messages-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #e5ddd5;
+            background-image: url('https://web.whatsapp.com/img/bg-chat-tile_9f39b5c7eee1d8d7bcd7d8a6c5e9c8f2.png');
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            margin-bottom: 10px;
+            position: relative;
+            word-wrap: break-word;
+        }
+
+        .message.received {
+            background: white;
+            align-self: flex-start;
+            border-top-left-radius: 5px;
+        }
+
+        .message.sent {
+            background: #dcf8c6;
+            align-self: flex-end;
+            margin-left: auto;
+            border-top-right-radius: 5px;
+        }
+
+        .message-time {
+            font-size: 11px;
+            color: #666;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .message-input-area {
+            padding: 20px;
+            background: #f0f0f0;
+            display: flex;
+            gap: 10px;
+        }
+
+        .message-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            background: white;
+        }
+
+        .send-btn {
+            background: #25d366;
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        /* Модальные окна */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 400px;
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #075e54;
+        }
+
+        .status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .status.online {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status.offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .incoming-call-modal {
+            background: linear-gradient(135deg, #075e54, #128c7e);
+            color: white;
+            text-align: center;
+        }
+
+        .call-actions {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .accept-call {
+            background: #25d366;
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        .reject-call {
+            background: #ff3b30;
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 24px;
+        }
+
+        /* Уведомления */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #25d366;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 1001;
+            animation: slideIn 0.3s;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Левая панель контактов -->
+        <div class="contacts-panel">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <h2 id="current-user">Не авторизован</h2>
+                    <div id="connection-status" class="status offline">Отключен</div>
+                </div>
+            </div>
+
+            <div class="phone-input-section">
+                <input type="tel" 
+                       id="phone-input" 
+                       class="phone-input" 
+                       placeholder="Введите ваш номер телефона"
+                       value="+79123456789">
+                <button id="register-btn" class="btn">
+                    <i class="fas fa-sign-in-alt"></i> Войти
+                </button>
+                
+                <div style="margin-top: 20px;">
+                    <input type="tel" 
+                           id="contact-phone-input" 
+                           class="phone-input" 
+                           placeholder="Добавить контакт по номеру"
+                           value="+79987654321">
+                    <button id="add-contact-btn" class="btn">
+                        <i class="fas fa-user-plus"></i> Добавить контакт
+                    </button>
+                </div>
+            </div>
+
+            <div class="contacts-list" id="contacts-list">
+                <!-- Контакты будут здесь -->
+                <div class="contact-item" data-phone="+79987654321">
+                    <div class="contact-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h3>Друг (тестовый)</h3>
+                        <p>+79987654321</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Правая панель чата -->
+        <div class="chat-panel">
+            <div class="chat-header">
+                <div class="contact-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div>
+                    <h2 id="chat-with">Выберите контакт</h2>
+                    <p id="contact-status">Не в сети</p>
+                </div>
+                <div class="call-buttons">
+                    <button class="call-btn" id="audio-call-btn" title="Аудиозвонок">
+                        <i class="fas fa-phone"></i>
+                    </button>
+                    <button class="call-btn" id="video-call-btn" title="Видеозвонок">
+                        <i class="fas fa-video"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="messages-container" id="messages-container">
+                <!-- Сообщения будут здесь -->
+                <div class="message received">
+                    <p>Привет! Это тестовое сообщение.</p>
+                    <div class="message-time">12:00</div>
+                </div>
+            </div>
+
+            <div class="message-input-area">
+                <input type="text" 
+                       id="message-input" 
+                       class="message-input" 
+                       placeholder="Введите сообщение..."
+                       disabled>
+                <button id="send-btn" class="send-btn" disabled>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно звонка -->
+    <div class="modal" id="call-modal">
+        <div class="modal-content incoming-call-modal">
+            <div class="user-avatar" style="width: 80px; height: 80px; margin: 0 auto 20px;">
+                <i class="fas fa-phone" style="font-size: 36px;"></i>
+            </div>
+            <h2 id="caller-name">Входящий звонок</h2>
+            <p id="caller-phone">+79987654321</p>
+            <div class="call-actions">
+                <button class="accept-call" id="accept-call-btn">
+                    <i class="fas fa-phone"></i>
+                </button>
+                <button class="reject-call" id="reject-call-btn">
+                    <i class="fas fa-phone-slash"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div id="notification-area"></div>
+
+    <!-- Подключаем Socket.io -->
+    <script src="https://cdn.socket.io/4.5.0/socket.io.min.js"></script>
+    
+    <script>
+        let socket = null;
+        let currentUserPhone = null;
+        let currentContact = null;
+        let contacts = [];
+        let messages = {};
+
+        // Инициализация Socket.io
+        function initSocket() {
+            // Замените localhost на IP вашего сервера для работы в сети
+            socket = io('http://localhost:3000');
+            
+            socket.on('connect', () => {
+                showNotification('Подключено к серверу', 'success');
+                updateStatus('online');
+            });
+
+            socket.on('disconnect', () => {
+                showNotification('Отключено от сервера', 'error');
+                updateStatus('offline');
+            });
+
+            socket.on('registered', (data) => {
+                showNotification('Успешная регистрация', 'success');
+                contacts = data.contacts;
+                updateContactsList();
+                enableChatFeatures();
+            });
+
+            socket.on('contact-added', (data) => {
+                showNotification(`Контакт ${data.contact} добавлен`, 'success');
+                contacts = data.contacts;
+                updateContactsList();
+            });
+
+            socket.on('new-message', (data) => {
+                showNotification(`Новое сообщение от ${data.from}`, 'info');
+                
+                if (!messages[data.from]) {
+                    messages[data.from] = [];
+                }
+                
+                messages[data.from].push({
+                    text: data.message,
+                    time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                    type: 'received'
+                });
+                
+                if (currentContact === data.from) {
+                    displayMessages();
+                }
+            });
+
+            socket.on('incoming-call', (data) => {
+                showIncomingCall(data.from, data.type);
+            });
+
+            socket.on('call-accepted', (data) => {
+                showNotification(`${data.from} принял звонок`, 'info');
+                // Здесь можно добавить WebRTC для реального звонка
+            });
+
+            socket.on('message-error', (data) => {
+                showNotification(`Ошибка: ${data.error}`, 'error');
+            });
+
+            socket.on('call-error', (data) => {
+                showNotification(`Звонок не удался: ${data.error}`, 'error');
+            });
+        }
+
+        // Регистрация по номеру телефона
+        document.getElementById('register-btn').addEventListener('click', () => {
+            const phone = document.getElementById('phone-input').value.trim();
+            if (!phone) {
+                showNotification('Введите номер телефона', 'error');
+                return;
+            }
+            
+            currentUserPhone = phone;
+            document.getElementById('current-user').textContent = phone;
+            
+            if (!socket || !socket.connected) {
+                initSocket();
+            }
+            
+            socket.emit('register', phone);
+        });
+
+        // Добавление контакта
+        document.getElementById('add-contact-btn').addEventListener('click', () => {
+            const contactPhone = document.getElementById('contact-phone-input').value.trim();
+            if (!contactPhone) {
+                showNotification('Введите номер контакта', 'error');
+                return;
+            }
+            
+            if (!currentUserPhone) {
+                showNotification('Сначала войдите в систему', 'error');
+                return;
+            }
+            
+            socket.emit('add-contact', {
+                phoneNumber: currentUserPhone,
+                contactPhone: contactPhone
+            });
+        });
+
+        // Отправка сообщения
+        document.getElementById('send-btn').addEventListener('click', sendMessage);
+        document.getElementById('message-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+
+        function sendMessage() {
+            const input = document.getElementById('message-input');
+            const message = input.value.trim();
+            
+            if (!message || !currentContact || !currentUserPhone) return;
+            
+            if (!messages[currentContact]) {
+                messages[currentContact] = [];
+            }
+            
+            messages[currentContact].push({
+                text: message,
+                time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'}),
+                type: 'sent'
+            });
+            
+            socket.emit('send-message', {
+                to: currentContact,
+                from: currentUserPhone,
+                message: message
+            });
+            
+            displayMessages();
+            input.value = '';
+            input.focus();
+        }
+
+        // Звонки
+        document.getElementById('audio-call-btn').addEventListener('click', () => {
+            if (!currentContact || !currentUserPhone) {
+                showNotification('Выберите контакт для звонка', 'error');
+                return;
+            }
+            
+            socket.emit('call', {
+                to: currentContact,
+                from: currentUserPhone,
+                type: 'audio'
+            });
+            
+            showNotification(`Звонок ${currentContact}...`, 'info');
+        });
+
+        document.getElementById('video-call-btn').addEventListener('click', () => {
+            if (!currentContact || !currentUserPhone) {
+                showNotification('Выберите контакт для звонка', 'error');
+                return;
+            }
+            
+            socket.emit('call', {
+                to: currentContact,
+                from: currentUserPhone,
+                type: 'video'
+            });
+            
+            showNotification(`Видеозвонок ${currentContact}...`, 'info');
+        });
+
+        // Обработка входящих звонков
+        document.getElementById('accept-call-btn').addEventListener('click', () => {
+            const callerPhone = document.getElementById('caller-phone').textContent;
+            socket.emit('accept-call', {
+                to: callerPhone,
+                from: currentUserPhone
+            });
+            
+            document.getElementById('call-modal').style.display = 'none';
+            showNotification(`Вы приняли звонок от ${callerPhone}`, 'success');
+        });
+
+        document.getElementById('reject-call-btn').addEventListener('click', () => {
+            document.getElementById('call-modal').style.display = 'none';
+            showNotification('Звонок отклонен', 'info');
+        });
+
+        // Вспомогательные функции
+        function updateStatus(status) {
+            const statusEl = document.getElementById('connection-status');
+            statusEl.textContent = status === 'online' ? 'В сети' : 'Не в сети';
+            statusEl.className = `status ${status}`;
+        }
+
+        function updateContactsList() {
+            const container = document.getElementById('contacts-list');
+            container.innerHTML = '';
+            
+            contacts.forEach(phone => {
+                const contactEl = document.createElement('div');
+                contactEl.className = 'contact-item';
+                contactEl.dataset.phone = phone;
+                contactEl.innerHTML = `
+                    <div class="contact-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div>
+                        <h3>${phone}</h3>
+                        <p>Контакт</p>
+                    </div>
+                `;
+                
+                contactEl.addEventListener('click', () => selectContact(phone));
+                container.appendChild(contactEl);
+            });
+        }
+
+        function selectContact(phone) {
+            currentContact = phone;
+            document.getElementById('chat-with').textContent = phone;
+            
+            // Удаляем активный класс у всех контактов
+            document.querySelectorAll('.contact-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Добавляем активный класс выбранному контакту
+            document.querySelector(`[data-phone="${phone}"]`).classList.add('active');
+            
+            document.getElementById('message-input').disabled = false;
+            document.getElementById('send-btn').disabled = false;
+            
+            displayMessages();
+        }
+
+        function displayMessages() {
+            if (!currentContact) return;
+            
+            const container = document.getElementById('messages-container');
+            const messageList = messages[currentContact] || [];
+            
+            container.innerHTML = '';
+            
+            messageList.forEach(msg => {
+                const messageEl = document.createElement('div');
+                messageEl.className = `message ${msg.type}`;
+                messageEl.innerHTML = `
+                    <p>${msg.text}</p>
+                    <div class="message-time">${msg.time}</div>
+                `;
+                container.appendChild(messageEl);
+            });
+            
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function enableChatFeatures() {
+            document.getElementById('message-input').disabled = false;
+            document.getElementById('send-btn').disabled = false;
+        }
+
+        function showNotification(text, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.style.background = type === 'error' ? '#ff3b30' : 
+                                          type === 'success' ? '#25d366' : '#128c7e';
+            notification.textContent = text;
+            
+            document.getElementById('notification-area').appendChild(notification);
+            
+            setTimeout(() => {
+                notification.remove();
+            }, 3000);
+        }
+
+        function showIncomingCall(from, type) {
+            document.getElementById('caller-phone').textContent = from;
+            document.getElementById('caller-name').textContent = 
+                `Входящий ${type === 'audio' ? 'аудио' : 'видео'}звонок`;
+            
+            document.getElementById('call-modal').style.display = 'flex';
+            
+            // Автоматическое отклонение через 30 секунд
+            setTimeout(() => {
+                if (document.getElementById('call-modal').style.display === 'flex') {
+                    document.getElementById('call-modal').style.display = 'none';
+                    showNotification('Звонок пропущен', 'info');
+                }
+            }, 30000);
+        }
+
+        // Инициализация при загрузке
+        document.addEventListener('DOMContentLoaded', () => {
+            showNotification('Откройте этот сайт в двух браузерах с разными номерами', 'info');
+        });
+    </script>
+</body>
+</html>
