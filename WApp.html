@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Локальный Мессенджер | Создай свою сеть</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Inter', 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #10141c 0%, #0b0e14 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* Glassmorphism карточки */
+        .glass-card {
+            background: rgba(22, 28, 38, 0.85);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(72, 187, 255, 0.2);
+            box-shadow: 0 25px 40px rgba(0, 0, 0, 0.5), 0 0 0 0.5px rgba(72, 187, 255, 0.1);
+            transition: all 0.2s ease;
+        }
+
+        .container {
+            max-width: 550px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Стили экранов */
+        .screen {
+            display: none;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 2rem 1.8rem;
+        }
+
+        .screen.active {
+            display: flex;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #e0f0ff, #6bc8ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            text-align: center;
+        }
+
+        h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #cbd5e6;
+            margin-bottom: 0.25rem;
+        }
+
+        label {
+            color: #9aaec9;
+            font-weight: 500;
+            font-size: 0.85rem;
+            letter-spacing: 0.3px;
+            margin-bottom: 4px;
+        }
+
+        input, .network-code-display {
+            width: 100%;
+            padding: 14px 16px;
+            background: #0f121b;
+            border: 1px solid #2a323f;
+            border-radius: 1.5rem;
+            color: #f0f4fa;
+            font-size: 1rem;
+            transition: 0.2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 2px rgba(59,130,246,0.3);
+        }
+
+        button {
+            background: #1e2a3e;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #eef3ff;
+            cursor: pointer;
+            transition: 0.2s;
+            border: 1px solid #2e3b4e;
+        }
+
+        button.primary {
+            background: linear-gradient(95deg, #2563eb, #1e40af);
+            border: none;
+            box-shadow: 0 5px 12px rgba(37,99,235,0.3);
+        }
+
+        button.primary:hover {
+            background: linear-gradient(95deg, #3b82f6, #2563eb);
+            transform: scale(0.98);
+            box-shadow: 0 8px 18px rgba(37,99,235,0.4);
+        }
+
+        button.danger {
+            background: #2c1a2a;
+            border-color: #ab2c4e;
+            color: #ffb7c5;
+        }
+
+        .code-box {
+            background: #07090e;
+            padding: 18px;
+            text-align: center;
+            border-radius: 1.5rem;
+            margin: 8px 0;
+            font-family: monospace;
+            font-size: 2rem;
+            font-weight: bold;
+            letter-spacing: 4px;
+            color: #90e0ff;
+            border: 1px dashed #3b82f6;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .message-area {
+            background: #0b0e16;
+            border-radius: 1.5rem;
+            padding: 12px;
+            height: 320px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            border: 1px solid #232a34;
+        }
+
+        .message {
+            background: #0f1622;
+            padding: 10px 14px;
+            border-radius: 1.2rem;
+            max-width: 85%;
+            word-break: break-word;
+            font-size: 0.9rem;
+            border-left: 3px solid #3b82f6;
+            color: #dfe8f5;
+        }
+
+        .message .sender {
+            font-weight: 700;
+            font-size: 0.75rem;
+            color: #7aa9ff;
+            margin-bottom: 5px;
+        }
+
+        .message .time {
+            font-size: 0.65rem;
+            color: #6f7d95;
+            text-align: right;
+            margin-top: 6px;
+        }
+
+        .my-message {
+            align-self: flex-end;
+            background: #1a2a42;
+            border-left: 3px solid #60a5fa;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .input-row input {
+            flex: 1;
+        }
+
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            font-size: 0.8rem;
+            background: #0c0f17;
+            padding: 10px 15px;
+            border-radius: 2rem;
+            color: #bbd1f0;
+        }
+
+        .badge {
+            background: #1e2b3c;
+            padding: 4px 12px;
+            border-radius: 40px;
+            font-family: monospace;
+            font-weight: bold;
+        }
+
+        hr {
+            border-color: #253040;
+            margin: 8px 0;
+        }
+
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+    </style>
+</head>
+<body>
+<div class="container glass-card">
+    <!-- Экран авторизации (вход/регистрация в глобальном профиле) -->
+    <div id="authScreen" class="screen active">
+        <h1>✨ Локальная Сеть</h1>
+        <div style="text-align: center; color:#a0bbdf;">p2p-мессенджер в браузере</div>
+        <div style="margin: 10px 0">
+            <label>👤 Ваше имя (никнейм)</label>
+            <input type="text" id="authUsername" placeholder="Например: Алексей" maxlength="20" autocomplete="off">
+            <div style="font-size: 0.7rem; color:#7a8eb0; margin-top: 6px;">Имя будет видно в чатах сети</div>
+        </div>
+        <button id="enterAppBtn" class="primary">🚀 Войти в мессенджер</button>
+        <div style="font-size: 0.75rem; text-align: center; color:#5e7392;">После входа создайте сеть или присоединитесь по коду</div>
+    </div>
+
+    <!-- Экран выбора действия: создать сеть или войти -->
+    <div id="actionScreen" class="screen">
+        <h1>🌐 Локальная сеть</h1>
+        <div class="info-panel">
+            <span>👋 Привет, <strong id="currentUsernameDisplay"></strong></span>
+            <button id="logoutBtn" style="background: none; border: none; color:#fb8b9a; padding:0; font-size:0.8rem;">Выйти</button>
+        </div>
+        <div class="glass-card" style="padding: 1rem; background: rgba(0,0,0,0.3);">
+            <button id="createNetworkBtn" class="primary" style="width:100%; margin-bottom:12px;">➕ Создать новую локальную сеть</button>
+            <div style="text-align: center; margin: 10px 0; color:#7b95bb;">—— или ——</div>
+            <label>🔑 Войти по 10-значному коду сети</label>
+            <div class="flex-row">
+                <input type="text" id="joinNetworkCode" maxlength="10" placeholder="10 цифр" pattern="\d*" inputmode="numeric" style="flex:2">
+                <button id="joinNetworkBtn" class="primary">Войти</button>
+            </div>
+        </div>
+        <div id="actionError" style="color:#ff9e8f; font-size:0.8rem; text-align:center;"></div>
+    </div>
+
+    <!-- Экран чата (активная сеть) -->
+    <div id="chatScreen" class="screen">
+        <div class="flex-row" style="justify-content: space-between;">
+            <h2 style="font-size:1.2rem;">💬 Комната сети</h2>
+            <button id="leaveNetworkBtn" class="danger" style="padding:8px 16px;">🚪 Покинуть</button>
+        </div>
+        <div class="info-panel">
+            <span>🔐 Код сети: <span id="activeNetworkCode" class="badge"></span></span>
+            <span>👥 участников: <span id="memberCount">1</span></span>
+        </div>
+        <div class="message-area" id="messageList">
+            <!-- сообщения динамически -->
+            <div style="text-align:center; color:#506280; padding:20px;">История сообщений появится здесь</div>
+        </div>
+        <div class="input-row">
+            <input type="text" id="messageInput" placeholder="Введите сообщение..." maxlength="300">
+            <button id="sendMsgBtn" class="primary">📨 Отправить</button>
+        </div>
+        <div style="font-size:0.7rem; color:#456; margin-top:10px;">⚡ Все данные хранятся локально в вашем браузере. Сеть уникальна по коду.</div>
+    </div>
+</div>
+
+<script>
+    // ----- Хранилище: localStorage схема -----
+    // Глобальные пользователи: key = "lms_user" -> { username }
+    // Сети: key = "lms_network_{10-digit-code}" -> { messages: [], members: [username, ...], createdAt, etc }
+    // Активная сессия: "lms_active_session" -> { username, networkCode }
+
+    // Вспомогательные функции
+    function getStorageUser() {
+        const raw = localStorage.getItem("lms_user");
+        if (raw) {
+            try {
+                return JSON.parse(raw);
+            } catch(e) { return null; }
+        }
+        return null;
+    }
+
+    function saveStorageUser(username) {
+        localStorage.setItem("lms_user", JSON.stringify({ username: username.trim() }));
+    }
+
+    function getNetworkData(networkCode) {
+        const key = `lms_network_${networkCode}`;
+        const raw = localStorage.getItem(key);
+        if (raw) {
+            try {
+                return JSON.parse(raw);
+            } catch(e) { return null; }
+        }
+        return null;
+    }
+
+    function saveNetworkData(networkCode, data) {
+        const key = `lms_network_${networkCode}`;
+        localStorage.setItem(key, JSON.stringify(data));
+    }
+
+    // Создать новую сеть с уникальным 10-значным кодом
+    function generateUniqueNetworkCode() {
+        let code = "";
+        const digits = "0123456789";
+        for(let i=0; i<10; i++) {
+            code += digits[Math.floor(Math.random() * 10)];
+        }
+        // проверка уникальности (маловероятно но подстрахуем)
+        while(getNetworkData(code) !== null) {
+            code = "";
+            for(let i=0; i<10; i++) code += digits[Math.floor(Math.random() * 10)];
+        }
+        return code;
+    }
+
+    // Добавить участника в сеть, если его там нет
+    function addMemberToNetwork(networkCode, username) {
+        const net = getNetworkData(networkCode);
+        if (!net) return false;
+        if (!net.members.includes(username)) {
+            net.members.push(username);
+            saveNetworkData(networkCode, net);
+            return true;
+        }
+        return false;
+    }
+
+    // Удалить участника (при выходе)
+    function removeMemberFromNetwork(networkCode, username) {
+        const net = getNetworkData(networkCode);
+        if (!net) return;
+        net.members = net.members.filter(m => m !== username);
+        saveNetworkData(networkCode, net);
+        // если участников не осталось, можно не удалять сеть, но оставляем для истории. но можно очистить? лучше оставить.
+        if(net.members.length === 0 && net.messages.length === 0) {
+            // полностью удаляем пустую сеть без истории
+            localStorage.removeItem(`lms_network_${networkCode}`);
+        }
+    }
+
+    // Сохранить сообщение в сети
+    function addMessageToNetwork(networkCode, sender, text) {
+        const net = getNetworkData(networkCode);
+        if (!net) return false;
+        const timestamp = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+        net.messages.push({
+            sender: sender,
+            text: text,
+            time: timestamp,
+            timestampMs: Date.now()
+        });
+        saveNetworkData(networkCode, net);
+        return true;
+    }
+
+    // Получить активную сессию
+    function getActiveSession() {
+        const raw = localStorage.getItem("lms_active_session");
+        if(raw) {
+            try {
+                return JSON.parse(raw);
+            } catch(e) { return null; }
+        }
+        return null;
+    }
+
+    function setActiveSession(username, networkCode) {
+        localStorage.setItem("lms_active_session", JSON.stringify({ username, networkCode }));
+    }
+
+    function clearActiveSession() {
+        localStorage.removeItem("lms_active_session");
+    }
+
+    // проверка валидности кода (только 10 цифр)
+    function isValidNetworkCode(code) {
+        return /^\d{10}$/.test(code);
+    }
+
+    // --- UI контроллеры и рендер чата ---
+    let currentUsername = null;
+    let currentNetworkCode = null;
+
+    // переключение экранов
+    function showScreen(screenId) {
+        document.querySelectorAll('.screen').forEach(screen => {
+            screen.classList.remove('active');
+        });
+        document.getElementById(screenId).classList.add('active');
+    }
+
+    // загрузить чат и обновить сообщения
+    function renderChat() {
+        if (!currentNetworkCode || !currentUsername) return;
+        const net = getNetworkData(currentNetworkCode);
+        if (!net) {
+            // если сеть удалена (например, не осталось участников) – выйти
+            leaveNetwork();
+            return;
+        }
+        const messageContainer = document.getElementById('messageList');
+        if (!messageContainer) return;
+
+        const messages = net.messages || [];
+        document.getElementById('memberCount').innerText = net.members.length;
+        document.getElementById('activeNetworkCode').innerText = currentNetworkCode;
+
+        if (messages.length === 0) {
+            messageContainer.innerHTML = '<div style="text-align:center; color:#506280; padding:20px;">💬 Нет сообщений. Напишите первое!</div>';
+        } else {
+            messageContainer.innerHTML = '';
+            messages.forEach(msg => {
+                const isMine = (msg.sender === currentUsername);
+                const msgDiv = document.createElement('div');
+                msgDiv.className = `message ${isMine ? 'my-message' : ''}`;
+                msgDiv.innerHTML = `
+                    <div class="sender">${escapeHtml(msg.sender)}</div>
+                    <div>${escapeHtml(msg.text)}</div>
+                    <div class="time">${escapeHtml(msg.time)}</div>
+                `;
+                messageContainer.appendChild(msgDiv);
+            });
+            messageContainer.scrollTop = messageContainer.scrollHeight;
+        }
+    }
+
+    // простой esc html
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // отправить сообщение
+    function sendMessage() {
+        if (!currentNetworkCode || !currentUsername) return;
+        const input = document.getElementById('messageInput');
+        const text = input.value.trim();
+        if (text === "") return;
+        const net = getNetworkData(currentNetworkCode);
+        if (!net) {
+            alert("Сеть больше не существует или была удалена.");
+            leaveNetwork();
+            return;
+        }
+        // проверка, что пользователь все еще участник
+        if (!net.members.includes(currentUsername)) {
+            alert("Вы не являетесь участником данной сети. Выйдите и войдите заново.");
+            leaveNetwork();
+            return;
+        }
+        addMessageToNetwork(currentNetworkCode, currentUsername, text);
+        input.value = '';
+        renderChat();
+        // имитация "локального обновления" - триггерим событие для синхронизации на других вкладках, но т.к. это единый клиент, рендер обновит
+        // дополнительно: при изменении данных в localStorage можно ловить событие storage, но для простоты ок.
+        triggerLocalStorageEvent();
+    }
+
+    // функция для обновления интерфейса при изменении localStorage на других вкладках (кросс-таб)
+    function triggerLocalStorageEvent() {
+        // вручную диспатчим для данной вкладки, но для других сработает storage
+        window.dispatchEvent(new StorageEvent('storage', { key: 'lms_update_manual', newValue: Date.now().toString() }));
+    }
+
+    // слушатель storage для синхронизации между вкладками
+    function onStorageChange(e) {
+        if (e.key && e.key.startsWith('lms_network_') && currentNetworkCode) {
+            const codeFromKey = e.key.replace('lms_network_', '');
+            if (codeFromKey === currentNetworkCode) {
+                // обновляем интерфейс
+                renderChat();
+            }
+        }
+        if (e.key === 'lms_active_session') {
+            // сессия изменилась в другой вкладке – возможно стоит перезагрузить состояние?
+            const session = getActiveSession();
+            if (!session || session.networkCode !== currentNetworkCode || session.username !== currentUsername) {
+                // другая сессия, перезагрузим приложение
+                location.reload();
+            }
+        }
+    }
+
+    // вход в сеть (присоединение)
+    function joinNetworkByCode(code, username) {
+        if (!isValidNetworkCode(code)) {
+            document.getElementById('actionError').innerText = '❌ Неверный формат: требуется 10 цифр';
+            return false;
+        }
+        const network = getNetworkData(code);
+        if (!network) {
+            document.getElementById('actionError').innerText = '❌ Сеть с таким кодом не существует. Создайте новую.';
+            return false;
+        }
+        // добавляем участника
+        if (!network.members.includes(username)) {
+            addMemberToNetwork(code, username);
+        }
+        setActiveSession(username, code);
+        currentUsername = username;
+        currentNetworkCode = code;
+        document.getElementById('currentUsernameDisplay').innerText = username;
+        renderChat();
+        showScreen('chatScreen');
+        return true;
+    }
+
+    // создать новую сеть
+    function createNewNetwork(username) {
+        const newCode = generateUniqueNetworkCode();
+        const initialNetwork = {
+            messages: [],
+            members: [username],
+            createdAt: Date.now()
+        };
+        saveNetworkData(newCode, initialNetwork);
+        setActiveSession(username, newCode);
+        currentUsername = username;
+        currentNetworkCode = newCode;
+        document.getElementById('currentUsernameDisplay').innerText = username;
+        renderChat();
+        showScreen('chatScreen');
+        return true;
+    }
+
+    // выход из текущей сети (покинуть)
+    function leaveNetwork() {
+        if (currentNetworkCode && currentUsername) {
+            const net = getNetworkData(currentNetworkCode);
+            if (net && net.members.includes(currentUsername)) {
+                removeMemberFromNetwork(currentNetworkCode, currentUsername);
+            }
+        }
+        clearActiveSession();
+        currentNetworkCode = null;
+        currentUsername = null;
+        showScreen('actionScreen');
+        // обновить приветствие
+        const storedUser = getStorageUser();
+        if(storedUser && storedUser.username) {
+            document.getElementById('currentUsernameDisplay').innerText = storedUser.username;
+            currentUsername = storedUser.username;
+        } else {
+            document.getElementById('currentUsernameDisplay').innerText = 'Гость';
+        }
+        document.getElementById('actionError').innerText = '';
+    }
+
+    // полный выход из приложения (сброс сессии)
+    function logout() {
+        if (currentNetworkCode && currentUsername) {
+            removeMemberFromNetwork(currentNetworkCode, currentUsername);
+        }
+        clearActiveSession();
+        // не удаляем глобального пользователя из памяти, но в хранилище lms_user оставим, но на экране авторизации сотрём
+        localStorage.removeItem("lms_user");
+        currentNetworkCode = null;
+        currentUsername = null;
+        document.getElementById('authUsername').value = '';
+        showScreen('authScreen');
+    }
+
+    // инициализация приложения после авторизации имени
+    function initAfterAuth(username) {
+        if(!username || username.trim() === "") {
+            alert("Введите корректное имя");
+            return false;
+        }
+        username = username.trim();
+        saveStorageUser(username);
+        currentUsername = username;
+        document.getElementById('currentUsernameDisplay').innerText = username;
+
+        const session = getActiveSession();
+        if (session && session.username === username) {
+            const networkCode = session.networkCode;
+            const net = getNetworkData(networkCode);
+            if (net && net.members.includes(username)) {
+                // валидная сессия
+                currentNetworkCode = networkCode;
+                renderChat();
+                showScreen('chatScreen');
+                return true;
+            } else {
+                // сессия невалидна
+                clearActiveSession();
+            }
+        }
+        // нет активной сессии или она не валидна
+        showScreen('actionScreen');
+        return true;
+    }
+
+    // обработчики
+    document.getElementById('enterAppBtn').addEventListener('click', () => {
+        const username = document.getElementById('authUsername').value.trim();
+        if (username === "") {
+            alert("Пожалуйста, укажите ваше имя");
+            return;
+        }
+        if (username.length > 20) {
+            alert("Имя не длиннее 20 символов");
+            return;
+        }
+        initAfterAuth(username);
+    });
+
+    document.getElementById('createNetworkBtn').addEventListener('click', () => {
+        if (!currentUsername) {
+            // fallback
+            const user = getStorageUser();
+            if(user && user.username) currentUsername = user.username;
+            else {
+                alert("Сначала авторизуйтесь");
+                showScreen('authScreen');
+                return;
+            }
+        }
+        createNewNetwork(currentUsername);
+    });
+
+    document.getElementById('joinNetworkBtn').addEventListener('click', () => {
+        const code = document.getElementById('joinNetworkCode').value.trim();
+        if (!currentUsername) {
+            const user = getStorageUser();
+            if(user && user.username) currentUsername = user.username;
+            else {
+                alert("Сессия утеряна, войдите еще раз");
+                showScreen('authScreen');
+                return;
+            }
+        }
+        if (!code) {
+            document.getElementById('actionError').innerText = 'Введите 10-значный код сети';
+            return;
+        }
+        if (joinNetworkByCode(code, currentUsername)) {
+            document.getElementById('joinNetworkCode').value = '';
+        }
+    });
+
+    document.getElementById('sendMsgBtn').addEventListener('click', sendMessage);
+    document.getElementById('messageInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') sendMessage();
+    });
+    document.getElementById('leaveNetworkBtn').addEventListener('click', () => {
+        if(confirm("Покинуть чат? Вы выйдете из локальной сети.")) {
+            leaveNetwork();
+        }
+    });
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+        if(confirm("Выйти из аккаунта? Все активные сессии завершатся.")) {
+            logout();
+        }
+    });
+
+    // проверка сохраненного пользователя при загрузке
+    window.addEventListener('load', () => {
+        window.addEventListener('storage', onStorageChange);
+        const savedUser = getStorageUser();
+        if (savedUser && savedUser.username) {
+            document.getElementById('authUsername').value = savedUser.username;
+            // автоматически пробуем инициализировать после загрузки?
+            // но лучше чтобы пользователь нажал войти, чтобы избежать фантомов. но можно сразу залогинить?
+            // По концепции "заходишь авторизуешься", пусть сам нажимает кнопку. Заполним поле и всё.
+        } else {
+            // показываем экран авторизации
+        }
+        // также проверим активную сессию юзера, если был сохранен ранее но не нажал? безопаснее ждать действия.
+    });
+</script>
+</body>
+</html>
